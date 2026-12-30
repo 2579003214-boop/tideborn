@@ -1,0 +1,38 @@
+/* Download progress exists only while the online player is loading. */
+#loading{--bytes:0;--progress:0}
+[data-mode=loading] #loading{padding-bottom:clamp(75px,12vh,144px)}
+[data-mode=loading] #loading .thread{
+  width:clamp(206px,22vw,312px);height:2px;overflow:hidden;border-radius:2px
+}
+[data-mode=loading] #loading .thread::before{
+  transform:scaleX(calc(var(--bytes)*.8 + var(--progress)*.2));
+  transition:transform .22s linear
+}
+#network{
+  position:absolute;top:calc(50% - clamp(37.5px,6vh,72px) + (clamp(49px,6vh,80px) + 87px)/2 + 18px);
+  width:min(92vw,420px);text-align:center;font-size:14px;line-height:1.55;
+  font-weight:400;letter-spacing:.07em;color:#d0e4eb
+}
+#amount{font-size:12px;letter-spacing:.055em;color:#a7c3ce;font-variant-numeric:tabular-nums;min-height:1.65em;margin-top:3px}
+#explain{margin:10px auto 0;font-size:13px;color:#c0d5dd;max-width:26em;text-wrap:balance}
+#explain:empty{display:none}
+#ways{display:flex;align-items:center;justify-content:center;gap:21px;margin-top:9px}
+#ways a,#ways button{font-size:13px;line-height:1.2;letter-spacing:.07em;color:#efdbb5;pointer-events:auto}
+#ways a{padding:10px 0;text-underline-offset:5px;text-decoration-color:#f5da994d}
+#ways button{padding:0 17px;height:37px;border:1px solid #efdbb572;border-radius:24px}
+#ways button:hover,#ways a:hover{color:#fff6e0;text-decoration-color:currentColor}
+#ways a:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+body:not([data-mode=loading]) #network{display:none}
+@media(max-height:520px){
+  [data-mode=loading] #loading{padding:10px;justify-content:center;overflow-y:auto;pointer-events:auto}
+  [data-mode=loading] .planet{height:37px;flex-shrink:0}
+  [data-mode=loading] #status{margin-top:22px}
+  [data-mode=loading] .thread{margin-top:10px;min-height:2px}
+  #network{position:static;margin-top:12px;font-size:13px}
+  #ways{margin-top:5px}
+  #explain{margin-top:4px;font-size:12px}
+}
+@media(max-height:300px){
+  [data-mode=loading] .planet{display:none}
+  [data-mode=loading] #status{margin-top:0}
+}

@@ -2,17 +2,19 @@
 
 [![一滴月光落向鲸背。用片中的鲸骨骼、身体曲面和题字生成的《潮生》封面。](art/cover.svg)](https://2579003214-boop.github.io/tideborn/)
 
-[**在线放映**](https://2579003214-boop.github.io/tideborn/)　·　[下载离线 HTML](https://github.com/2579003214-boop/tideborn/releases/latest/download/Tideborn.html)　·　[源码 ZIP](https://github.com/2579003214-boop/tideborn/archive/refs/tags/v1.0.0.zip)　·　[声音素材包](https://github.com/2579003214-boop/tideborn/releases/latest/download/Tideborn-audio-sources.zip)
+[**在线放映**](https://2579003214-boop.github.io/tideborn/)　·　[下载离线 HTML](https://github.com/2579003214-boop/tideborn/releases/latest/download/Tideborn.html)　·　[最新源码 ZIP](https://github.com/2579003214-boop/tideborn/archive/refs/heads/main.zip)　·　[声音素材包](https://github.com/2579003214-boop/tideborn/releases/latest/download/Tideborn-audio-sources.zip)
 
 一滴月光坠进海里，唤醒一头鲸。鲸跃出水面，身上的金色光纹化成 1,048 只燕鸥。
 
 **1 分 56 秒 · 无对白 · 2.32∶1 · 48 kHz 立体声**
 
-《潮生》是一部在浏览器里实时绘制的动画短片。鲸的骨骼、鱼群、海浪与云层都由程序驱动。HTML 内含程序、混音和模拟数据，没有嵌入视频或图片序列。
+《潮生》是一部在浏览器里实时绘制的动画短片。鲸的骨骼、鱼群、海浪与云层都由程序驱动。在线版与离线版使用相同的程序和素材，没有嵌入视频或图片序列。
 
 ## 观看
 
-用桌面版 Chrome 或 Edge 打开[在线版](https://2579003214-boop.github.io/tideborn/)，等月弧合拢后点击「播放」。首次加载约 30 MB。也可以把 [Tideborn.html](https://github.com/2579003214-boop/tideborn/releases/latest/download/Tideborn.html) 保存到电脑，双击即可离线观看。
+用桌面版 Chrome 或 Edge 打开[在线版](https://2579003214-boop.github.io/tideborn/)，看到鲸和片名后点击「播放」。第一次打开会分批下载约 22.1 MB 的素材和一个放映程序。网络中断时请保留页面，点击「继续加载」可复用已经下载的部分。看到「正在编译着色器」时，素材已经就绪，浏览器正在准备画面。
+
+想离线观看，可把 [Tideborn.html](https://github.com/2579003214-boop/tideborn/releases/latest/download/Tideborn.html) 保存到电脑。这个约 30.5 MB 的单文件内含程序、混音和全部模拟数据，下载后双击打开即可。
 
 需要启用硬件加速并支持 WebGL 2 和浮点颜色缓冲。如果画面卡顿，可以把画质调到「流畅」。
 
@@ -48,6 +50,17 @@ npm run verify
 生成的 `潮生.html` 位于仓库根目录。想调整镜头时，在 `studio` 内运行 `npm run watch`，打开 `http://127.0.0.1:49612/?t=88.96&w=1600` 即可从鲸跃镜头开始查看。定位和逐镜检查只在开发工具里提供。
 
 仓库封面也由程序绘制。[封面脚本](art/cover.mjs) 沿鲸的身体和胸鳍采样曲线，再用片头的相机和题字生成 SVG。安装依赖后，在仓库根目录运行 `node --import ./studio/tools/geometry-hook.mjs art/cover.mjs` 即可重建。
+
+### 在线版
+
+如需自行托管，安装上面的依赖后在仓库根目录执行以下命令。
+
+```sh
+node web/build.mjs
+node --test web/transfer.test.mjs
+```
+
+[在线打包脚本](web/build.mjs) 将文件写入 `.pages/`，部署时使用其中 `.build.json` 的 `files` 列表，保留相对目录结构。使用 HTTPS 或本机 localhost 访问。每一块数据都经 SHA-256 校验，浏览器允许时会缓存已校验的部分。下载和准备画面的提示只在加载时出现。
 
 ## 重新混音
 
