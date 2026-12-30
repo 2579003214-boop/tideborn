@@ -1,5 +1,7 @@
 # 潮生 · TIDEBORN
 
+[![一滴月光落向鲸背。用片中的鲸骨骼、身体曲面和题字生成的《潮生》封面。](art/cover.svg)](https://2579003214-boop.github.io/tideborn/)
+
 [**在线放映**](https://2579003214-boop.github.io/tideborn/)　·　[下载离线 HTML](https://github.com/2579003214-boop/tideborn/releases/latest/download/Tideborn.html)　·　[源码 ZIP](https://github.com/2579003214-boop/tideborn/archive/refs/tags/v1.0.0.zip)　·　[声音素材包](https://github.com/2579003214-boop/tideborn/releases/latest/download/Tideborn-audio-sources.zip)
 
 一滴月光坠进海里，唤醒一头鲸。鲸跃出水面，身上的金色光纹化成 1,048 只燕鸥。
@@ -44,6 +46,8 @@ npm run verify
 ```
 
 生成的 `潮生.html` 位于仓库根目录。想调整镜头时，在 `studio` 内运行 `npm run watch`，打开 `http://127.0.0.1:49612/?t=88.96&w=1600` 即可从鲸跃镜头开始查看。定位和逐镜检查只在开发工具里提供。
+
+仓库封面也由程序绘制。[封面脚本](art/cover.mjs) 沿鲸的身体和胸鳍采样曲线，再用片头的相机和题字生成 SVG。安装依赖后，在仓库根目录运行 `node --import ./studio/tools/geometry-hook.mjs art/cover.mjs` 即可重建。
 
 ## 重新混音
 
