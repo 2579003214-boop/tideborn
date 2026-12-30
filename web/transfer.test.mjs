@@ -122,3 +122,18 @@ test('A stalled connection is interrupted and retried',async t=>{
   check(await new Transfer(plan,noOp,{idleMs:20,delay:2}).load());
   await assert.rejects(deadline(new Promise(()=>{}),10),/Timed out/);
 });
+
+test('A stalled Pages connection switches to Raw without sending credentials or losing checksums',async t=>{
+  const calls=[];
+  const base=manifest.mirror;
+  mock(t,async(url,options)=>{
+    calls.push(url);
+    assert.equal(options.credentials,'omit');
+    assert.equal(options.referrerPolicy,'no-referrer');
+    if(!url.startsWith(base))throw Error('Pages unreachable');
+    return new Response(sample[id(url.slice(base.length))]);
+  });
+  check(await new Transfer(plan,noOp,{workers:1,delay:1,mirror:base}).load());
+  assert.deepEqual(calls,['block0',base+'block0',base+'block1',base+'block2']);
+  assert.ok(shell.includes("connect-src 'self' "+base+"data/"));
+});

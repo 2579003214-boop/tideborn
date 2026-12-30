@@ -18,18 +18,19 @@ async function checked(bytes,part){
   return bytes;
 }
 
-async function fetchPart(part,report,attempt,idleMs){
+async function fetchPart(part,report,attempt,idleMs,base){
   const controller=new AbortController();
   let clock;
   // Only a gap in the stream is a timeout. Slow but active links may continue.
-  function arm(){
+  function arm(ms=idleMs){
     clearTimeout(clock);
-    clock=setTimeout(()=>controller.abort(),idleMs);
+    clock=setTimeout(()=>controller.abort(),ms);
   }
-  arm();
+  arm(Math.min(idleMs,7000));
   try{
-    const response=await fetch(part.url+(attempt?'?retry='+attempt:''),{
-      credentials:'omit',signal:controller.signal,cache:attempt?'reload':'default'
+    const response=await fetch(base+part.url+(attempt?'?retry='+attempt:''),{
+      credentials:'omit',signal:controller.signal,cache:attempt?'reload':'default',
+      referrerPolicy:'no-referrer',redirect:'error'
     });
     if(!response.ok)throw Error('HTTP '+response.status);
     arm();
@@ -56,7 +57,7 @@ async function fetchPart(part,report,attempt,idleMs){
 }
 
 export class Transfer {
-  constructor(manifest,onChange,{workers=5,idleMs=15000,retries=2,delay=500,cache=null}={}){
+  constructor(manifest,onChange,{workers=4,idleMs=13000,retries=3,delay=350,cache=null,mirror=''}={}){
     this.manifest=manifest;
     this.onChange=onChange;
     this.workers=workers;
@@ -69,10 +70,12 @@ export class Transfer {
     this.attempts=new Uint32Array(manifest.parts.length);
     this.total=manifest.parts.reduce((sum,p)=>sum+p.bytes,0);
     this.retrying=new Set();
+    this.origins=mirror?['',mirror]:[''];
+    this.preferred=0;
   }
   report(index,amount){
     this.counts[index]=amount;
-    this.onChange(this.counts.reduce((a,b)=>a+b,0),this.total,this.retrying.size);
+    this.onChange(this.counts.reduce((a,b)=>a+b,0),this.total,this.retrying.size,this.preferred);
   }
   async get(index){
     if(this.ready.has(index))return;
@@ -88,12 +91,17 @@ export class Transfer {
       }catch{this.cache=null;}
     }
     if(!data){
+      const first=this.preferred;
       for(let i=0;i<=this.retries;i++){
+        const origin=(first+i)%this.origins.length;
         try{
-          const attempt=this.attempts[index]++;
-          data=await fetchPart(part,n=>this.report(index,n),attempt,this.idleMs);
+          // The second origin is the exact same public branch on GitHub Raw.
+          // Try its canonical URL first, without bypassing the CDN cache.
+          const attempt=Math.floor(this.attempts[index]++/this.origins.length);
+          data=await fetchPart(part,n=>this.report(index,n),attempt,this.idleMs,this.origins[origin]);
           break;
         }catch(error){
+          if(this.preferred===origin)this.preferred=(origin+1)%this.origins.length;
           this.retrying.add(index);
           this.report(index,0);
           if(i===this.retries)throw error;

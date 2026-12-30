@@ -14,7 +14,7 @@
 
 用桌面版 Chrome 或 Edge 打开[在线版](https://2579003214-boop.github.io/tideborn/)，看到鲸和片名后点击「播放」。第一次打开会分批下载约 22.1 MB 的素材和一个放映程序。网络中断时请保留页面，点击「继续加载」可复用已经下载的部分。看到「正在编译着色器」时，素材已经就绪，浏览器正在准备画面。
 
-想离线观看，可把 [Tideborn.html](https://github.com/2579003214-boop/tideborn/releases/latest/download/Tideborn.html) 保存到电脑。这个约 30.5 MB 的单文件内含程序、混音和全部模拟数据，下载后双击打开即可。
+如果 GitHub Pages 传输中断，放映页会尝试从同一仓库的 GitHub Raw 地址补齐缺少的数据，并验证内容一致。想离线观看，可把 [Tideborn.html](https://github.com/2579003214-boop/tideborn/releases/latest/download/Tideborn.html) 保存到电脑。这个约 30.5 MB 的单文件内含程序、混音和全部模拟数据，下载后双击打开即可。
 
 需要启用硬件加速并支持 WebGL 2 和浮点颜色缓冲。如果画面卡顿，可以把画质调到「流畅」。
 

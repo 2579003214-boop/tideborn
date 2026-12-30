@@ -20,12 +20,12 @@ function offer(title,detail,reload=false){
   resume.onclick=reload?()=>location.reload():run;
 }
 
-function progress(received,total,retrying){
+function progress(received,total,retrying,alternate){
   lastChange=performance.now();
   loading.style.setProperty('--bytes',received/total);
   const label=mb(received)+' / '+mb(total)+' MB';
   if(amount.textContent!==label)amount.textContent=label;
-  setStage(retrying?'正在重试未完成的部分':received===total?'正在校验素材':'正在载入素材');
+  setStage(received===total?'正在校验素材':alternate?'正在通过备用线路载入':retrying?'正在重试未完成的部分':'正在载入素材');
   if(navigator.onLine!==false)showDetail('');
 }
 
@@ -91,7 +91,8 @@ async function loadEngine(){
 
 async function loadAssets(){
   if(!transfer){
-    transfer=new Transfer(manifest,progress);
+    const mirror=location.origin===manifest.origin?manifest.mirror:'';
+    transfer=new Transfer(manifest,progress,{mirror});
     try{transfer.cache=await deadline(caches.open('tideborn-media-v1'),800);}
     catch{/* CacheStorage is optional, for example in private browsing. */}
   }

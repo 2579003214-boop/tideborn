@@ -56,7 +56,9 @@ if(included.some(file=>file.startsWith('src/io/')||file.includes('/qa/'))||
 const engine='export function start(filmAssets){\n'+code.outputFiles[0].text+'\n}\n';
 const program='film-'+sha(engine).slice(0,20)+'.js';
 files.set(program,engine);
-const manifest={program,assets,parts};
+const origin='https://2579003214-boop.github.io';
+const mirror='https://raw.githubusercontent.com/2579003214-boop/tideborn/gh-pages/';
+const manifest={program,assets,parts,origin,mirror};
 const boot=await build({
   absWorkingDir:root,entryPoints:['web/start.js'],format:'iife',platform:'browser',
   target:'es2020',write:false,bundle:true,minify:true,charset:'utf8',legalComments:'none',
@@ -72,7 +74,7 @@ const meta={DRESS:css,LETTERING:paths(),LICENSES:'<pre>'+escape(licenses.join('\
 const display=await read('web/loading.html');
 const html=(await read('studio/src/player/theatre.html'))
   .replace("script-src 'unsafe-inline'", "script-src 'self' 'sha256-"+sha(js,'base64')+"'")
-  .replace("connect-src 'none'", "connect-src 'self'")
+  .replace("connect-src 'none'", "connect-src 'self' "+mirror+"data/")
   .replace(/<div id="loading"[\s\S]*?(?=<div id="advice")/,()=>display)
   .replace(/__(DRESS|LETTERING|LICENSES|FEATURE)__/g,(_,key)=>meta[key]);
 if(!html.includes('id="network"')||!html.includes("connect-src 'self'")||
