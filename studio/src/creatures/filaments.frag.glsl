@@ -1,0 +1,112 @@
+in vec4 vOrgan;
+in vec4 vSpun;
+void main(){
+  float phase=vFire.x,age=vFire.y,seed=vFire.z,index=vFire.w;
+  vec3 V=normalize(uEye-vWorld);
+  vec3 N=normalize(cross(dFdx(vWorld),dFdy(vWorld)));
+  vec3 tone=moonMilk(index);
+  vec3 white=opal(index);
+  float t=vUV.y,u=vUV.x;
+  float kind=vOrgan.x;
+  float px=vRhythm.y;
+  float flick=flicker(t,vSpun.z,uClock*.511);
+  float wake=.5+.5*cos(phase+vOrgan.y*.87-.413*t);
+  float glint=abs(dot(N,V));
+  float age0=age+.041*sin(seed*37.+5.*vOrgan.y);
+  float relay=vRelay.y*uColony.w;
+  float ca=textureLod(uCaustic,seaProject(vWorld)*.069+.136,1.991).r;
+  float light=sat(.21+.58*abs(dot(N,uSun))+.13*ca);
+  float alpha=.0;
+  vec3 c=vec3(0.);
+  if(kind<.5){
+    float lateral=2.*u-1.;
+    float soft=g(lateral*1.933);
+    float line=soft*vSpun.w;
+    float start=mask(.0,.106,t)*mask(1.,.416,t);
+    float ratio=vOrgan.z;
+    float ion=pow(.5+.5*cos(t*ratio*37.67+4.36*vSpun.x-1.51*uClock),4.);
+    float pulse=response(.527+.613*t*ratio,age0,.124+.060*t);
+    float elapsed=age-vRelay.x-.164;
+    float advance=elapsed-t*ratio*(.471+.137*vSpun.z);
+    float excitation=response(.0,advance,.119+.079*t);
+    float core=g(advance/(.037+.028*t))*relay*uColony.y;
+    pulse=mix(pulse,excitation,relay);
+    float fiber=.53+.47*cos(vSpun.y*481.361);
+    float lustre=.255+.737*fiber;
+    vec3 star=noctiluca(index,pulse);
+    float cap=g((t-.976)*61.)*mask(.39,.83,vSpun.x);
+    c=mix(tone,white,.426)*(.197+.23*light+.178*ion+.043*wake)*lustre;
+    c+=star*(pulse*(.76+.574*ion)+cap*.166);
+    c+=mix(white,IVORY,.557)*core*(.071+.624*ion)*fiber;
+    c+=white*(.111+.195*ion)*flick*start;
+    c+=incident(vWorld,normalize(vNorm))*(.51+.39*flick);
+    c*=line*(.679+.413*mask(.968,.414,t))*mix(1.,.78+.211*fiber,relay);
+    alpha=(.214+.109*ion+.11*flick)*line;
+  }else if(kind<1.5){
+    vec3 smoothNormal=normalize(vNorm+vec3(1.e-7));
+    if(dot(N,smoothNormal)<0.)smoothNormal=-smoothNormal;
+    N=normalize(mix(N,smoothNormal,.716));
+    glint=abs(dot(N,V));
+    light=sat(.21+.58*abs(dot(N,uSun))+.13*ca);
+    float w=abs(2.*u-1.);
+    float d=fwidth(u);
+    float edge=motif(1.-w,.073,d);
+    float central=motif(w,.082,d);
+    float cell=pow(.5+.5*cos((u+.076*sin(17.*t))*21.47+.332*cos(18.3*t+phase)),3.);
+    float wave=response(.144+1.071*t,age0,.158);
+    float rush=age-vRelay.x-.106-t*(.743+.288*vSpun.x)-.029*cell;
+    wave=mix(wave,response(.0,rush,.158),relay);
+    float lace=n4(vec2(w*11.36,t*69.23+vSpun.x*24.71)).r;
+    float brim=.232*edge+.09*central+.023*cell;
+    float folds=.036+.101*sq(1.-glint)+.023*wake+.038*lace;
+    float attenuation=.69+.31*mask(.01,.52,t);
+    vec3 skin=mix(tone,white,.161+.707*edge);
+    float seam=motif(.417+.156*sin(31.*t+vSpun.x)-w,.027,d);
+    vec3 body=vec3(.175,.194,.597);
+    skin=mix(skin,body,.647*mask(.923,.04,w));
+    c=skin*(brim+folds*(.312+.71*light))*(.762+.134*ca+.18*wake);
+    c+=skin*lace*(.016+.237*edge)*(.73+.27*flick);
+    c+=white*(.128*seam+.081*g((w-.88)*57.))*lace;
+    c+=noctiluca(index,wave)*wave*(.051+.223*edge+.18*central+.126*seam);
+    c+=incident(vWorld,N)*(.066+.103*light+.131*edge);
+    float relief=1.-glint;
+    float curl=motif(w-.731-.079*sin(65.*t+vSpun.z*17.),.012,d);
+    float tip=motif(w-.951+.018*sin(167.*t+vSpun.x*TAU),.023,d);
+    float beads=pow(.5+.5*cos(357.*t+3.57*sin(27.*t)+9.31*vSpun.x),5.);
+    float cascade=g(rush/.066)*uColony.y;
+    vec3 pearl=mix(white,vec3(.831,.414,.707),.511+.389*cos(6.*t+vSpun.y*TAU));
+    float margin=tip*(.417+.79*beads)+.37*curl+.48*central;
+    c+=relay*(pearl*(.112*margin+.121*relief+(.047+.109*relief)*lace)
+      +mix(pearl,IVORY,.73)*cascade*(.409*margin+.22*folds+.357*edge+.042*lace));
+    c*=attenuation*(.817+.183*cos(t*24.-phase))*.815;
+    alpha=(.163+.293*sq(1.-glint)+.191*edge+.146*lace)*attenuation;
+  }else{
+    float w=abs(2.*u-1.);
+    float x=sin(t*TAU);
+    float r=motif(x,.27,.5*fwidth(x));
+    float cell=pow(.5+.5*sin(22.*TAU*u+phase+sin(t*TAU)),3.);
+    float core=mask(.821,.196,w);
+    float ring=.076+.117*cell+.213*r;
+    float pulse=response(.029+.111*w,age0,.181);
+    pulse=mix(pulse,response(vRelay.x+.033+.052*w,age,.154),relay);
+    vec3 velvet=mix(vec3(.754,.173,.326),vec3(.33,.151,.996),index);
+    c=mix(velvet,white,.097+.321*(1.-glint))*(.078+.215*light+ring);
+    c+=white*(.123*core+.364*ring)*flick;
+    c+=noctiluca(index,pulse)*pulse*(.197+.19*core+.351*ring);
+    c+=incident(vWorld,N)*(.146+.078*cell);
+    alpha=.421+.181*(1.-glint)+.211*r;
+    float detail=relay*mask(44.,138.,px);
+    // Clear gelatin encloses the coloured horseshoes. Pigment gathers
+    // in the thin folds and leaves transparent channels between them.
+    float local=TAU*t+sin(13.*u+vSpun.x*TAU)*.348;
+    float sheath=motif(cos(local+.57),.24,.5*fwidth(local));
+    float lobe=cos(u*TAU*8.+.7*sin(39.*u)+sin(2.*local));
+    float gaps=.5+.5*cos(97.*u+.637*cos(local)+.842*cos(24.*u));
+    float glaze=.121+.561*sq(1.-glint)+.164*sheath;
+    vec3 iris=mix(vec3(.298,.137,.724),vec3(.91,.258,.46),.5+.5*lobe);
+    c=mix(c,c*(.314+.216*gaps+.143*cell)+iris*(.126+.211*cell)*(.459+.69*light)
+        +white*glaze*(.29+.71*cell),detail);
+    alpha*=mix(1.,.383+.362*gaps+.196*sheath+.136*glaze,detail);
+  }
+  color=living(c,alpha,vWorld);
+}

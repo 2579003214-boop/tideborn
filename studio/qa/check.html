@@ -1,0 +1,15 @@
+<!doctype html><meta charset="UTF-8"><title>潮生 · 播放环境检查</title>
+<style>body{background:#03121e;color:#c7c8c2;font:16px/1.7 Consolas,monospace;margin:5%}pre{white-space:pre-wrap}</style>
+<h1>潮生 ｜ 播放环境</h1><pre id="report"></pre>
+<script>
+let c=document.createElement('canvas');
+let g=c.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
+const result={size:[innerWidth,innerHeight,devicePixelRatio],webgl2:!!g,audio:!!window.AudioContext};
+if(g){
+let info=g.getExtension('WEBGL_debug_renderer_info');
+if(info)result.gpu=g.getParameter(info.UNMASKED_RENDERER_WEBGL);
+for(const n of ['EXT_color_buffer_float','EXT_color_buffer_half_float','OES_texture_float_linear','EXT_float_blend','KHR_parallel_shader_compile','EXT_disjoint_timer_query_webgl2'])result[n]=!!g.getExtension(n);
+for(let n of ['MAX_VERTEX_ATTRIBS','MAX_TEXTURE_SIZE','MAX_3D_TEXTURE_SIZE','MAX_VERTEX_TEXTURE_IMAGE_UNITS','MAX_SAMPLES','MAX_DRAW_BUFFERS'])result[n]=g.getParameter(g[n]);
+}
+report.textContent=JSON.stringify(result,null,2);
+</script>

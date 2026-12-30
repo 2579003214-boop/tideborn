@@ -1,0 +1,22 @@
+{
+  "name": "tideborn",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "潮生 ｜ original, offline, real-time short",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "verify": "node tools/verify.mjs",
+    "meter": "node tools/build.mjs --meter",
+    "archive": "node tools/pack.mjs",
+    "watch": "node tools/watch.mjs",
+    "test": "node --import ./tools/geometry-hook.mjs --test --test-concurrency=2 tests/*.test.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.2",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

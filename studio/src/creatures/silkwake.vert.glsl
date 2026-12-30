@@ -1,0 +1,57 @@
+in vec3 tangent0;
+in vec4 detail0;
+in vec4 ink;
+uniform vec4 uFlight;
+uniform vec4 uGoldLeaf;
+out vec2 vAcross;
+out vec3 vLight;
+out vec2 vHue;
+void main(){
+  vAcross=vec2(ink.x,detail0.y);
+  vLight=vec3(.0);vHue=vec2(ink.w,0.);
+  gl_Position=vec4(2.,2.,2.,1.);
+  float s=uFlight.x;
+  float phase=ink.w;
+  float path=detail0.y;
+  // The first light moves up the same lines the pupil lit underwater.
+  // Each current then slips out of the form in the lengthwise wind.
+  float arrival=3.879+.0458*(position.x+10.)+.059*sin(phase+path*.83);
+  float h=s-arrival;
+  float wisp=mask(-.44,.047,h)*mask(1.531,.118,h-.36*sin(phase));
+  float envelope=band(.0,.093,.849,1.,detail0.z);
+  float unravel=max(.0,h-.077-.067*cos(path*3.14+phase));
+  float spread=unravel*unravel*(.967+.332*cos(phase));
+  if(wisp<.0001)return;
+  mat4 skin= living(detail0.x,position);
+  vec3 p=(skin*vec4(position,1.)).xyz;
+  p.x+=1.484;
+  p*=uFlight.y;
+  p.x-=1.484;
+  p=(modelMatrix*vec4(p,1.)).xyz;
+  mat3 basis=mat3(modelMatrix*skin);
+  vec3 N=normalize(basis*normal),T=normalize(basis*tangent0);
+  vec3 A=normalize(cross(T,N));
+  float twist=phase+2.29*path-5.87*unravel;
+  float curl=.67+.238*sin(4.316*path+twist);
+  vec3 sweep=vec3(-1.827,.971+.293*sin(position.x*1.114),.649);
+  vec3 loop=N*sin(twist)+A*cos(twist);
+  float high=.063+.029*sin(1.36*phase+path*2.17);
+  p+=N*high+.015*loop+spread*(sweep+.416*loop*curl);
+  vec3 V=normalize(uEye-p);
+  vec4 proj=uVP*vec4(p,1.);
+  if(proj.w<.1)return;
+  float px=.5*uScreen.y/(uLens.x*proj.w);
+  vec3 lateral=cross(T,V);
+  vec2 axis=normalize(vec2(dot(lateral,uBasis[0]),dot(lateral,uBasis[1]))+vec2(.00002));
+  float note=g((h+.012)*7.49);
+  float stroke=(ink.y*3.17+.003)*px;
+  float radius=max(1.19,stroke*1.95+.53*abs(coc(proj.w))*uScreen.y);
+  proj.xy+=ink.x*radius*axis*proj.w*2./uScreen;
+  gl_Position=proj;
+  float oblique=abs(dot(V,N));
+  float edge=.34+.86*p5(1.-oblique);
+  float alpha=(.83+note*3.17)*wisp*envelope*ink.z*edge*stroke/radius;
+  vec3 light=mix(vec3(1.,.351,.081),vec3(1.,.81,.477),.393+.538*note);
+  vHue.y=h;
+  vLight=light*alpha*uGoldLeaf.w*exp(-uExtinction*length(uEye-p));
+}

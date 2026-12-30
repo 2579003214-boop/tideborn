@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data: blob:; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#02070c">
+<title>潮生 · TIDEBORN</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%2305101c'/%3E%3Cpath%20d='M54%2034A23%2023%200%201%201%2031%209A21%2021%200%201%200%2054%2034'%20fill='%23ffd89a'/%3E%3Ccircle%20cx='42'%20cy='25'%20r='4'%20fill='%23fff9d8'/%3E%3C/svg%3E">
+<style>__DRESS__</style>
+</head>
+<body data-mode="loading" data-chrome="off" data-active="no">
+<svg class="tools" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6.5 3.86c0-.7.73-1.1 1.34-.75l13 8.12a.89.89 0 0 1 0 1.54l-13 8.12c-.61.35-1.34-.05-1.34-.75Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.75 4v16M16.25 4v16" stroke-width="3.75" stroke-linecap="square"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M5 6.75a8.68 8.68 0 1 1-1.41 8.12M4.94 1.72v5.83h5.84"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5"/></symbol>
+    <symbol id="i-leave" viewBox="0 0 24 24"><path d="M9 4v5H3M15 4v5h6M21 15h-6v5M9 20v-5H3"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM15.56 8.53a4.96 4.96 0 0 1 0 6.94M18.6 5.61a9 9 0 0 1 0 12.78"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16.3 9.2l5.5 5.6m0-5.6-5.5 5.6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0c.8 9.4 2.6 11.3 12 12-9.4.7-11.2 2.6-12 12C11.2 14.6 9.4 12.7 0 12c9.4-.7 11.2-2.6 12-12"/></symbol>
+  </defs>
+</svg>
+<main id="room" aria-label="短片《潮生》">
+  <div id="aperture"><canvas id="screen" role="img" aria-label="一滴金色的水坠入海中，唤醒一头鲸。鲸向光游去，在天空化为燕鸥，又随一滴水回到海中。"></canvas></div>
+  <div id="curtain" aria-hidden="true"></div>
+  <div id="title">
+    <h1 aria-label="潮生 TIDEBORN">
+      <svg viewBox="0 0 2388 1340" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="aurum" x1=".08" y1=".1" x2=".57" y2="1">
+            <stop stop-color="#ffebbe"/><stop offset=".45" stop-color="#fff9e8"/>
+            <stop offset=".81" stop-color="#fbd7a4"/><stop offset="1" stop-color="#ffe9c7"/>
+          </linearGradient>
+        </defs>
+        <g fill="url(#aurum)">__LETTERING__</g>
+      </svg>
+    </h1>
+    <button id="begin" type="button" aria-label="播放短片" aria-keyshortcuts="Space Enter k" disabled>
+      <span id="ring">
+        <svg class="orbit" viewBox="0 0 60 60" aria-hidden="true">
+          <circle cx="30" cy="30" r="26.5" opacity=".42"/>
+          <path d="M3.48 30A26.52 26.52 0 0 1 30 3.48" stroke-width="1.3"/>
+          <circle cx="30" cy="3.48" r="1.8" fill="currentColor" stroke="none"/>
+        </svg>
+        <svg class="glyph" aria-hidden="true"><use href="#i-play"/></svg>
+      </span>
+      <span id="action">播放</span>
+    </button>
+  </div>
+  <div id="hud" role="group" aria-label="播放控制" inert>
+    <button id="play" type="button" aria-label="播放" aria-keyshortcuts="Space k" title="播放 (空格)"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+    <div id="fidelity">
+      <button id="setting" type="button" aria-label="画质" title="画质" aria-expanded="false" aria-controls="options">自动</button>
+      <div id="options" role="group" aria-label="选择画质" hidden>
+        <button type="button" data-quality="3" aria-pressed="false">精细</button>
+        <button type="button" data-quality="2" aria-pressed="false">高清</button>
+        <button type="button" data-quality="1" aria-pressed="false">流畅</button>
+        <button type="button" data-quality="0" aria-pressed="true">自动</button>
+      </div>
+    </div>
+    <div id="sound">
+      <button id="speaker" type="button" aria-label="静音" aria-keyshortcuts="m" title="静音 (M)"><svg aria-hidden="true"><use href="#i-wave"/></svg></button>
+      <div id="levels"><input id="volume" type="range" min="0" max="100" value="100" step="1" aria-label="音量"></div>
+    </div>
+    <button id="full" type="button" aria-label="全屏" aria-keyshortcuts="f" title="全屏 (F)"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+  </div>
+  <div id="loading" role="status">
+    <div class="planet" aria-hidden="true"><i></i><span></span></div>
+    <div id="status">潮 生</div>
+    <div class="thread" aria-hidden="true"></div>
+  </div>
+  <div id="advice" role="alert" hidden>
+    <h2 id="notice"></h2>
+    <p id="reason"></p>
+    <button id="again" type="button">重新打开</button>
+  </div>
+  <div id="hint" role="status" aria-live="polite"></div>
+  <noscript>请在启用 JavaScript 和硬件加速的桌面浏览器中打开《潮生》。</noscript>
+</main>
+<template id="notices">__LICENSES__</template>
+<script>__FEATURE__</script>
+</body>
+</html>

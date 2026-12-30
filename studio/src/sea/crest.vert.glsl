@@ -1,0 +1,82 @@
+// Short jets leaving the lip, driven by the height, slope and material
+// derivative of the connected sea at each event's own time of release.
+uniform vec3 uPursuit;
+uniform vec4 uSampleRate;
+uniform vec2 uAtomize;
+out vec4 vTint;
+out vec4 vEllipse;
+out vec2 vShell;
+
+float crestY(vec3 q){
+  return displacedHeight(textureLod(tFlood,q,0.).x);
+}
+void main(){
+  gl_Position=vec4(2.,2.,2.,1.);
+  gl_PointSize=1.;
+  float period=.388+.623*position.z;
+  float time=uFlood.z;
+  float index=time/period+position.y;
+  float t=fract(index)*period;
+  float birth=time-t;
+  if(birth<=uSampleRate.x)return;
+  vec3 shift=vec3(9.1,19.739,7.116)*floor(index);
+  vec3 a=hash33(287.651*position+shift);
+  vec3 b=hash33(491.729*position.yzx+shift-18.14);
+  vec3 r=hash33(566.291*position.zxy+shift+44.53);
+  float azi=TAU*a.y;
+  vec2 radial=vec2(cos(azi),sin(azi));
+  float d=(.44+.56*a.x)*sqrt(a.x);
+  vec2 src=vec2(.57+.992*birth,.093)+radial*d*vec2(6.017,5.462);
+  float readT=((birth-uSampleRate.x)*uSampleRate.y+.5)*uSampleRate.z;
+  vec3 q=vec3((src-uBasin.xy)/uBasin.zw,readT);
+  vec2 record=textureLod(tFlood,q,0.).xy;
+  float h=displacedHeight(record.x);
+  float head=mask(.037,.537,h);
+  if(head<.007&&record.y<.267)return;
+  vec3 T=vec3(0.,0.,uSampleRate.z);
+  vec3 X=vec3(.172/uBasin.z,0.,0.);
+  vec3 Z=vec3(0.,.172/uBasin.w,0.);
+  vec2 slope=vec2(crestY(q-X)-crestY(q+X),crestY(q-Z)-crestY(q+Z))/.344;
+  float heightRate=(crestY(q+T)-crestY(q-T))*.5*uSampleRate.y;
+  float ascent=mask(-.31,4.749,heightRate);
+  float edge=sat(.529*length(slope)+.421*record.y);
+  float energy=sat(.422*head+.616*edge+.264*ascent);
+  float life=mask(.006,.069,t)*mask(period,period*.524,t);
+  life*=mask(.072,.784,energy)*uSampleRate.w;
+  if(life<.001)return;
+  float burst=pow(b.z,4.)*1.427;
+  vec2 flow=normalize(radial+.472*slope+(r.xy-.5)*1.648);
+  vec2 sideways=(.36+3.07*b.x+1.248*burst)*flow;
+  float rise=.34+1.708*b.y+1.608*ascent+1.387*burst+1.646*edge;
+  vec3 v=vec3(sideways.x,rise,sideways.y)*(.342+.683*energy);
+  float k=.763+1.131*r.z;
+  vec3 terminal=vec3(-.534,-9.81/k,.136);
+  float travel=(1.-exp(-k*t))/k;
+  vec3 p=vec3(src.x,h+.028,src.y)+terminal*t+(v-terminal)*travel;
+  if(p.y<-.17)return;
+  v=mix(v,terminal,k*travel);
+  vec4 clip=uVP*vec4(p,1.);
+  float z=clip.w;
+  if(z<.09||any(greaterThan(abs(clip.xy),vec2(z*1.16))))return;
+  vec3 sunPoint=(uLightVP*vec4(p,1.)).xyz*.5+.5;
+  float lit=step(sunPoint.z-.00061,textureLod(uShadow,sunPoint.xy,0.).r);
+  float trans=waterShadow(p);
+  float shine=.5+.5*sin(40.*p.y*.198+11.427*t+TAU*position.x);
+  float glint=.391+.319*r.z+.176*shine+pow(shine,9.)*(.65+2.391*pow(r.x,3.));
+  vec3 color=(1.033+.739*shine)*uAmbient+.348*uHorizon;
+  color+=uKey*glint*(.061+.939*lit)*trans;
+  float px=.5*uScreen.y/(uLens.x*z);
+  float radius=px*(.0034+.011*pow(position.x,1.79)+.014*pow(a.z,7.));
+  vec3 rel=transpose(uBasis)*(v-uPursuit);
+  vec2 drift=rel.xy+rel.z*(clip.xy/z)*uLens.x*vec2(uLens.y,1.);
+  float magnitude=length(drift);
+  float blur=abs(coc(z))*uScreen.y*.472;
+  float thin=sqrt(.494+sq(radius)+sq(blur));
+  float longAxis=thin+.0043*px*magnitude;
+  float amount=min(1.,sq(radius+.00157*px)/(thin*longAxis));
+  vTint=vec4(color,amount*life*uAtomize.y*(.574+.879*r.x));
+  vEllipse=vec4(drift/max(.0001,magnitude),1.,longAxis/thin);
+  vShell=vec2(sat(blur),.5+.5*shine);
+  gl_PointSize=clamp(2.1*longAxis,1.64,25.);
+  gl_Position=clip;
+}

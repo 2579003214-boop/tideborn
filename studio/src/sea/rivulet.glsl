@@ -1,0 +1,100 @@
+uniform sampler2D tCelestial;
+uniform sampler2D tCap;
+uniform sampler2D tMass;
+uniform sampler2D tBody;
+uniform sampler2D tOriginalDepth;
+uniform sampler2D tSheet;
+uniform vec4 uKnots;
+uniform vec4 uPlume;
+uniform vec4 uSpray;
+uniform float uInspect;
+float sheetHeight(ivec2 q,float z){
+  vec4 a=texelFetch(tSheet,clamp(q,ivec2(0),ivec2(uScreen)-1),0);
+  return a.w==0.?z+42.:a.x;
+}
+float derivative(float l,float r,float h){
+  float a=h-l,b=r-h;
+  float w1=1./(.000027+sq(a)),w2=1./(.000027+sq(b));
+  if(min(abs(a),abs(b))>.416)return 0.;
+  return (a*w1+b*w2)/(w1+w2);
+}
+void main(){
+  ivec2 q=ivec2(gl_FragCoord.xy);
+  vec3 scene=texelFetch(tBody,q,0).rgb;
+  float ground=texelFetch(tOriginalDepth,q,0).x;
+  gl_FragDepth=ground;
+  color=vec4(scene,1.);
+  vec4 cap=texelFetch(tSheet,q,0);
+  if(cap.w<.001)return;
+  vec4 quantity=texelFetch(tMass,q,0);
+  float mass=quantity.r*uSpray.z;
+  if(mass<.00037)return;
+  float h=cap.x;
+  float z=h+uFocus.x;
+  vec2 slope=vec2(derivative(sheetHeight(q-ivec2(1,0),h),sheetHeight(q+ivec2(1,0),h),h),
+                  derivative(sheetHeight(q-ivec2(0,1),h),sheetHeight(q+ivec2(0,1),h),h));
+  float pitch=2.*uLens.x*z/uScreen.y;
+  vec3 P=rayAt(vUv,z);
+  vec3 V=normalize(uEye-P);
+  vec3 toScreen=(P-uEye)/z;
+  vec3 dx=uBasis[0]*pitch+slope.x*toScreen;
+  vec3 dy=uBasis[1]*pitch+slope.y*toScreen;
+  vec3 normal=normalize(cross(dx,dy));
+  vec4 measure=quantity/max(.000001,quantity.r);
+  float rho=cap.y;
+  float ion=cap.z*.63+measure.g*.37;
+  float high=mask(.279,3.716,P.y);
+  float rate=measure.w;
+  // At breaking crests the bubble-rich phase becomes nearly diffuse.
+  vec3 local=vec3(P.x-.974*uClock,P.y-2.31*uClock,P.z);
+  vec4 pores=textureLod(uCloudNoise,local*.136,.431);
+  float foam=sat((ion*.83+(pores.r-.5)*.661+(pores.g-.5)*.398
+    +.322*(1.-high)-.085)*uPlume.z);
+  vec3 N=normalize(normal+(pores.yzw-.5)*(.16+.298*foam));
+  float nv=dot(N,V);
+  if(nv<.042)N=normalize(N+V*(.048-nv));
+  nv=sat(dot(N,V));
+  float lit=penumbra(P,N)*.66+.34*measure.b;
+  float shadow=waterShadow(P);
+  float warm=(.083+.917*lit)*shadow;
+  float facing=sat(.36+.64*dot(N,uSun));
+  float above=sat(.5+.5*N.y);
+  float forward=sat(-dot(uSun,V));
+  float forwardLight=.147+1.437*pow(forward,5.);
+  vec3 R=reflect(-V,N);
+  vec3 reflected=textureLod(tCelestial,skyUV(vec3(R.x,abs(R.y),R.z)),.743+1.472*foam).rgb;
+  reflected=mix(.227*uHorizon,reflected,mask(-.27,.13,R.y));
+  float peak=sat(dot(R,uSun));
+  float angle=sqrt(max(0.,2.-2.*peak));
+  float spark=.38*g(angle/.223)+2.138*g(angle/.099)+5.428*g(angle/.032);
+  float fresnel=.021+(1.-.021)*p5(1.-nv);
+  float rim=1.-sat(cap.w);
+  float path=min(1.73,mass);
+  float distortion=min(path*.664+.014*(1.-nv),.43);
+  vec3 rayBehind=refract(-V,N,1./1.33);
+  vec2 offset=frameUV(P+rayBehind*distortion).xy-vUv;
+  offset*=uSpray.w;
+  vec2 uv=sat(vUv+offset);
+  if(linearDepth(texture(tOriginalDepth,uv).x)<z-.1)uv=vUv;
+  vec3 behind=texture(tBody,uv).rgb;
+  float translucency=.49+.51*exp(-path*.494);
+  vec3 extinction=exp(-path*vec3(1.614,.597,.512)-foam*min(2.7,path*4.94));
+  vec3 ambient=(.43+.57*above)*uAmbient;
+  vec3 key=uKey*warm;
+  vec3 sea=(.61*ambient+.44*key*(.153+facing))*vec3(.162,.632,.738);
+  vec3 gleam=reflected*(.431+.569*shadow)+uKey*(.381+.619*warm)*spark;
+  vec3 sheet=behind*extinction+sea*(1.-extinction);
+  sheet=mix(sheet,gleam,fresnel*.858);
+  sheet+=gleam*(.046+.153*rim)+uKey*spark*warm*.113;
+  vec3 white=(ambient*1.704+key*(.253+.487*facing+.133*rate+forwardLight*.381));
+  sheet+=white*(.23+.39*foam)*foam*(1.-exp(-path*9.34));
+  sheet+=key*translucency*forwardLight*(.053+.262*rim);
+  sheet+=uVeil*(.148+.28*foam)*rim;
+  sheet*=uPlume.w;
+  float cover=mask(.0016,.087,mass)*(.821+.179*sat(cap.w*3.));
+  if(uInspect==1.)sheet=.5+.5*normal;
+  if(uInspect==2.)sheet=vec3(foam,rho,lit*shadow);
+  if(uInspect==3.)sheet=vec3(path);
+  if(cover>.27)gl_FragDepth=min(ground,deviceDepth(z));
+  color=vec4(mix(scene,max(vec3(0.),sheet),cover),1.);
+}

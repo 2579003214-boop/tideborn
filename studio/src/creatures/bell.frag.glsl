@@ -1,0 +1,143 @@
+in vec3 vCore;
+in vec3 vAxis;
+uniform sampler2D uThrough;
+uniform float uLensLayer;
+
+float islets(vec2 uv,float salt,float size,out float nucleus){
+  vec2 id=floor(uv);
+  vec4 r=random4(id+vec2(151.*salt,13.));
+  vec2 q=fract(uv)-.5+(r.xy-.5)*.553;
+  float k=dot(q,q)/max(.0001,sq(.036+size*r.b*r.b));
+  nucleus=r.w;
+  return exp(-k);
+}
+// Sixteen initial canals, each forking twice. Sector distortion changes
+// the radii of the junctions while keeping each branch attached.
+vec3 capillaries(float theta,float s,float seed){
+  float a=theta*16.;
+  float n=TAU*theta;
+  float warp=.073*sin(12.*s+3.*n+seed*23.)+.038*cos(n*21.+s*31.15);
+  a+=warp*s+.029*s*s*sin(n*32.+68.*s-7.);
+  float id=floor(a+.5);
+  float d=abs(fract(a+.5)-.5);
+  float k=hash11(mod(id,16.)+seed*23.23);
+  float x=.198+.216*k;
+  float r=.247*mask(x,x+.237,s);
+  float q=abs(d-r);
+  float z=.124*mask(.557-.093*k,.71+.077*k,s);
+  float tip=abs(q-z);
+  float aa=max(.00001,.56*fwidth(a));
+  float start=mask(.065,.217,s);
+  float width=mix(.0191,.0068,s);
+  float vein=motif(tip,width,aa);
+  float root=motif(d,.013,aa)*mask(.89,.348,s);
+  float stem=motif(q,.009,aa)*mask(.781,.571,s);
+  float fork=motif(q,.073,aa)*(.37*g((s-x)*34.)+.21*g((s-.554+.078*k)*29.));
+  float lobe=motif(d,.132,aa)*mask(.127,.438,s)*mask(1.1,.866,s);
+  return vec3((vein+.213*stem+.261*root)*start,fork,lobe);
+}
+
+void main(){
+  vec3 V=normalize(uEye-vWorld);
+  vec3 N=normalize(vNorm);
+  float front=step(.0,dot(N,V));
+  float nv=sat(abs(dot(N,V)));
+  vec3 outward=N;
+  N*=front*2.-1.;
+  float phase=vFire.x,age=vFire.y,seed=vFire.z,index=vFire.w;
+  float theta=vUV.x,s=vUV.y;
+  float a=theta*TAU;
+  float px=max(1.,vRhythm.y);
+  float aa=.5*fwidth(s);
+  float veinScale=mask(8.,86.,px);
+  vec3 fil=capillaries(theta,s,seed);
+  vec2 coord=vec2(cos(a),sin(a))*s;
+  float flutter=flicker(theta,seed,uClock*.529);
+  float wave=response(.052+.514*s+.061*sin(3.*a+seed)*s,age,.143);
+  float repulse=response(.547+1.17*(1.-s),age,.257);
+  float livingBell=vRelay.y*uColony.w;
+  float delay=age-vRelay.x;
+  float excite=response(vRelay.x+.061,age,.099);
+  float trail=response(vRelay.x+.171+.081*s,age,.174);
+  float ignition=g((delay-.052)/.033)*livingBell*uColony.y;
+  wave=mix(wave,.782*excite+.387*trail,livingBell);
+  repulse=mix(repulse,.443*repulse+.563*trail,livingBell);
+  float breathe=.5+.5*cos(phase-.69*s);
+  float stripe=.5+.5*cos(8.*a+.38*sin(9.*s)+seed*TAU);
+  vec3 tone=moonMilk(index);
+  vec3 white=opal(index);
+  vec3 fire=noctiluca(index,wave);
+  float daylight=netLight(vWorld);
+  float mu=sat(.39+.61*dot(outward,uSun));
+  float grazing=mask(.91,.011,nv);
+  float iridescence=p4(1.-nv);
+  float rim=motif(1.-s,.012,aa);
+  float band0=motif(.972-s,.0056,aa);
+  float rimFold=motif(.923-s+.017*sin(16.*a),.054,aa);
+  float crescent=g((s-.288)*6.13);
+  float corona=.19+.375*stripe+.281*breathe;
+  float mass=(.022+.041*fil.b+.087*crescent*corona+.051*rimFold);
+  float pulse=.21+.79*wave+.33*repulse;
+  float scattering=mass*(.57+.68*mu)*(.731+.407*daylight);
+  float cellField=.0,gem=.0,crossing=.0;
+  vec3 reflection=vec3(0.);
+  vec3 tint=vec3(0.);
+  if(px>13.){
+    float t=0.,id=0.;
+    vec2 octaves=coord+(.033+.064*s)*(n4(coord*4.413+seed*11.).rg-.5);
+    float dots=islets(octaves*17.73,seed,.157,t);
+    float fine=islets(octaves*51.8+vec2(.19,.49),seed+.37,.183,id);
+    float granular=fine*mask(21.,111.,px);
+    float border=mask(.918,.971,s);
+    cellField=dots*mask(.48,.924,t)*(.527+.918*mask(.619,.881,s));
+    gem=.491*granular+.156*dots;
+    float micro=n3(vCore*41.+seed*131.);
+    float mosaic=n3(vCore*14.3+vec3(seed*19.74,.21*sin(phase),3.16));
+    float h=sat(.24+.39*mosaic+.261*micro+.316*pow(sat(fil.b),2.));
+    mass*=mix(1.,.28+1.29*h,veinScale);
+    crossing=(.67*mosaic+.33*micro-.411)*mask(.5,.91,s);
+    vec3 sp=reflect(-V,N);
+    float lobe=sat(dot(uSun,sp));
+    float pool=pow(lobe,21.)*.162+pow(lobe,228.)*.874;
+    float ridge=p4(sat(sp.y));
+    vec3 ca=uKey*((.023+.048*daylight)*ridge+1.433*pool);
+    vec3 film=.51+.49*cos(vec3(.0,1.85,4.08)+nv*14.+9.*h+1.97*s+phase*.221);
+    tint=(.6*film+.59)*mix(tone,white,.68);
+    reflection=ca*(.369+.557*grazing)*(.537+1.03*h)+tint*(.024+.121*iridescence)*ridge;
+    reflection*=veinScale;
+  }
+  float radial=fil.r*(.577+.23*stripe+.99*flutter)+.732*fil.g;
+  float rimLight=rim*(.582+.38*flutter+.184*breathe)+.36*band0+.103*rimFold;
+  float web=radial+1.217*cellField+.189*gem+.829*max(.0,crossing)*rimFold;
+  float w=front*.62+.38;
+  float nerve=.016+.016*stripe+.147*wave;
+  float luminous=(web*veinScale+rimLight)*(.129+.463*pulse+.161*breathe);
+  vec3 diffuse=tone*scattering;
+  diffuse+=mix(tone,tint,.337*veinScale)*(grazing*.067+iridescence*.326);
+  diffuse+=white*(.031*crescent+nerve*fil.b+.012*gem);
+  vec3 phosphor=mix(white,fire,sat(.129+.976*wave));
+  vec3 onset=fire*wave*(.053+.244*fil.b+.073*stripe+.149*rimFold);
+  float spots=motif(.962-s+.011*cos(16.*a),.009,aa)*pow(.5+.5*cos(a*32.),6.);
+  float blaze=motif(.944-s+.018*cos(8.*a),.00287,aa)*(.357+.653*stripe);
+  vec3 radiance=w*(diffuse+reflection+phosphor*luminous+onset);
+  vec3 fringe=mix(opal(index),mix(IVORY,GOLD,.417),.31+.62*fil.b);
+  radiance+=w*ignition*fringe*(.026+.135*fil.b+.651*fil.r+.271*gem+.481*cellField);
+  radiance+=w*opal(index)*(.97*spots+.428*blaze)*veinScale*(.74+.877*wave);
+  radiance+=w*incident(vWorld,N)*(.091+.124*grazing+.151*fil.b+.611*radial+.276*rimLight);
+  radiance+=tone*(.416*rimLight+.139*grazing)*mask(19.,3.,px);
+  float alpha=clamp(mass*1.913+.158*grazing+.19*iridescence+.159*rimLight+.16*web*veinScale,.0,.701);
+  alpha*=mix(.819,1.,front);
+  vec4 layer=living(radiance,alpha,vWorld);
+  if(uLensLayer>.5&&front>.5){
+    float edge=sat(s*1.43);
+    vec2 st=gl_FragCoord.xy/uScreen;
+    float depth=vRhythm.z/max(.0001,vRhythm.w);
+    vec2 proj=vec2(dot(N,uBasis[0]),dot(N,uBasis[1]));
+    vec2 change=proj*(.023+.061*iridescence+.029*edge)*(depth/uLens.x)/vec2(uLens.y,1.);
+    float melt=mask(.001,.021,min(min(st.x,st.y),min(1.-st.x,1.-st.y)));
+    vec2 optic=st-change*(.637+.363*nv)*melt;
+    vec3 image=textureLod(uThrough,sat(optic),0.).rgb;
+    vec3 light=image*(1.-layer.a)+layer.rgb;
+    color=vec4(light,1.);
+  }else color=layer;
+}

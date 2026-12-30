@@ -1,0 +1,8 @@
+# The supplied checksums refer to exact bytes on every platform.
+studio/** -text
+*.bin binary
+*.md text eol=lf
+*.svg text eol=lf
+LICENSE text eol=lf
+studio/*.md -text
+studio/**/*.md -text

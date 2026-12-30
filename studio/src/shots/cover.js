@@ -1,0 +1,72 @@
+import {V,V4,X,Y,Z,rotate,mod,sin,cos,TAU,mix,bump,cubic,DEG} from '../core/motion.js';
+import {frame} from '../core/frame.js';
+import {across} from './passage.js';
+
+// A living frontispiece in its own time. The camera and the animal travel
+// together while the fins, eye, lift and light each keep their own period.
+export function frontispiece(s=0,portrait=0,aspect=2.32){
+  const f=across(frame(57.496));
+  const w=f.whale,p=w.position;
+  const glide=.176*s,swim=.492*s;
+  const blink=mod(s+6.15,18.721);
+  f.time=57.496+.379*sin(.46*swim);
+  f.cut=0;f.local=s;f.shot='cover';
+  f.clock=16.277+.331*s;
+  w.pitch=.251+.037*sin(glide+.73);
+  w.roll=.069+.531*cos(1.28*glide+.612)+.058*cos(1.65*glide);
+  w.yaw=-.207+.087*sin(glide*.71);
+  w.rotation=rotate(Y,w.yaw).multiply(rotate(Z,w.pitch)).multiply(rotate(X,w.roll));
+  w.phase=21.517+swim;
+  w.drive=.612+.077*cos(glide+.481);
+  w.turn=.256+.087*sin(.71*swim+.713);
+  w.curl=.031+.048*cos(1.78*swim);
+  w.spread=-.323+.102*sin(swim+.482);
+  w.sweep=.004+.12*sin(.648*swim+.079);
+  w.trail=.033*cos(.344+swim);
+  w.bank=.198+.082*sin(.858*swim);
+  w.balance=.093+.047*sin(glide*.881+.79);
+  w.flap=.144*sin(.79*swim);
+  w.lid=1.-.966*bump(11.196,11.831,11.942,12.756,blink);
+  w.breath=.619*sin(.71*swim);
+  w.flame=.112+.034*sin(.61*s);
+  w.chart=2.33;w.gold=1.053;
+  w.pattern=.878;
+  f.wake=f.companions=null;
+  f.eye.copy(p).add(V(4.941+.379*cos(glide),-4.013+.287*sin(.84*glide),15.367+.291*cos(glide*.79)));
+  f.at.copy(p).add(V(-1.319,-.194+.19*sin(.76*glide),.26));
+  const square=cubic(.643,1.109,aspect);
+  const gate=portrait?mix(1.806,2.23,square):Math.max(2.32,.982*aspect);
+  f.fov=2.*Math.atan(Math.tan(20.37*DEG)*gate/aspect)/DEG;
+  f.shiftX=mix(-.299,.016,portrait);
+  f.shiftY=mix(-.032,-.338-.083*square,portrait);
+  f.roll=.089+.013*cos(glide*.62);
+  f.focus=f.eye.distanceTo(p)-1.044;
+  f.aperture=.0054;
+  f.sun.set(-.387,.851,-.87).normalize();
+  f.region=1.953;f.beams=1.731;
+  f.key.set(.474,1.973,2.47);
+  f.horizon.set(.001,.025,.055);
+  f.veil.set(.028,.157,.284);
+  f.ambient.set(.028,.079,.143);
+  f.haze.set(.044,.029,.023);
+  f.rift.set(31.61,7.01,.726,.71);
+  f.plankton={scale:1.21,near:1.161,light:2.813,size:1.597,density:.823,shutter:.771,warm:.427,drift:.74,focus:1.044};
+  f.reef={glow:1.379,flowers:.39,far:1,coral:.34,light:1.627};
+  f.threshold=.23;f.exposure=.724;f.bloom=.291;
+  f.vignette=.587;f.contrast=1.104;f.streak=.084;
+  f.grain=.012;
+  f.optical=V4(.152,.0,-.031,.32);
+  const path=(t,a)=>{
+    const x=5.826-15.621*a;
+    const y=2.866-6.812*a+.188*sin(a*TAU+.633*swim)+.214*sin(glide+.73);
+    const z=1.519+1.43*sin(3.92*a+.332*sin(swim));
+    const q=V(x,y,z).add(p);
+    q.w=.043+.077*a;
+    return q;
+  };
+  const seed=path(s,0);
+  f.ember.set(seed.x,seed.y,seed.z,seed.w);
+  f.power=.372;
+  f.seed={path,light:3.23,halo:1.693,flare:.711,curl:.209,width:1.322,sparks:.956,size:1.121,tail:.911};
+  return f;
+}

@@ -1,0 +1,56 @@
+in vec3 tangent0;
+in vec4 detail0;
+in vec4 ink;
+uniform float uFront;
+uniform float uGold;
+uniform float uFever;
+uniform float uChart;
+uniform float uShatter;
+out vec4 vPath;
+out vec4 vParam;
+out vec3 vHue;
+void main(){
+  mat4 deform=living(detail0.x,position);
+  mat4 basis=modelMatrix*deform;
+  vec3 p=(basis*vec4(position,1.)).xyz;
+  vec3 N=normalize(mat3(basis)*normal);
+  vec3 tangent=mat3(basis)*tangent0;
+  vec3 toEye=uEye-p;
+  float dist=length(toEye);
+  vec3 V=toEye/max(.0001,dist);
+  float face=dot(N,V);
+  vec4 clip=uVP*vec4(p,1.);
+  float px=.5*uScreen.y/(uLens.x*max(.0001,clip.w));
+  float w=ink.y*px;
+  float local=detail0.y;
+  float t=detail0.z;
+  float phase=ink.w;
+  float h=uFront-detail0.w;
+  float flare=g((h+.006)*53.)*uFever;
+  float shine=mask(-.032,.004,h);
+  float focus=abs(coc(clip.w))*uScreen.y;
+  float width=w*(.76+.67*flare);
+  float support=max(.98,width+.78);
+  vec3 axis=cross(V,tangent);
+  vec2 across=normalize(vec2(dot(axis,uBasis[0]),dot(axis,uBasis[1]))+vec2(.000001));
+  clip.xy+=across*ink.x*support*clip.w*2./uScreen;
+  float falloff=mask(.004,.264,face);
+  if(uMirroring>.5)falloff*=mask(uSurface-.02,uSurface+.04,p.y);
+  float end=band(0.,.092,.883,1.,t);
+  float atten=width/(.87*support);
+  float brightness=(.34*shine+2.03*flare)*end*ink.z*falloff*uChart;
+  float light=mask(.96,.20,uShatter);
+  if(uMoult>-.37){
+    float remaining=splitCoat(position);
+    float hold=uUnspool*mask(-6.42,-.72,position.x)*mask(3.878,3.487,uMoult);
+    float wake=mask(-.844,-.014,remaining+.074*sin(phase+1.72*local));
+    light=max(mask(.0,.056,remaining),hold*wake)*(1.+2.913*g((remaining-.233)*5.5));
+    light+=hold*.928*g((remaining+.208)*4.71);
+  }
+  vec3 dye=mix(vec3(.209,.894,1.),vec3(1.,.478,.131),uGold);
+  vec3 hue=mix(dye,vec3(1.,.864,.562),sat(flare*.62));
+  vHue=hue*exp(-uExtinction*dist)*brightness*atten*light;
+  vPath=vec4(ink.x,local,t,phase);
+  vParam=vec4(support,flare,w,h);
+  gl_Position=clip;
+}
