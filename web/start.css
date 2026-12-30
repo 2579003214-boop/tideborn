@@ -1,4 +1,7 @@
 /* Download progress exists only while the online player is loading. */
+/* Choose a playback preset before the first shot. */
+body:is([data-mode=cover],[data-mode=end]) #hud>#fidelity{display:block}
+body:is([data-mode=cover],[data-mode=end]) #hud #options button[aria-pressed=true]{color:var(--gold);opacity:1}
 #loading{--bytes:0;--progress:0}
 [data-mode=loading] #loading{padding-bottom:clamp(75px,12vh,144px)}
 [data-mode=loading] #loading .thread{
